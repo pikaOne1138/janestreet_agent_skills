@@ -1,40 +1,255 @@
-# Agent skills from Jane Street
+# Agent Skills — Enhanced Socratic Tutor
 
-A collection of skills for AI agents and chatbots.
-Each skill is a directory containing a `SKILL.md` file
-with instructions for the agent.
+基於 [Jane Street Agent Skills](https://github.com/janestreet/agent_skills) 的獨立改良版本。
 
-## Skills
+本專案保留原始 Socratic Tutor 的蘇格拉底式教學方法、能力診斷、技能地圖、熟練度分級、間隔複習及最終評估機制，並加強知識架構的建立方式與學習者的個人化學習設計。
 
-- **socratic-tutor** — turns an LLM into a strict personal tutor that teaches a
-  topic of your choice using the Socratic method: a diagnostic, a skill map with
-  levels 0-5, one question at a time, spaced review, and a final assessment.
+我們希望 AI 不只是知道如何教學，也能更有依據地決定應該教什麼、為什麼教，以及按照什麼順序教。
 
-## How to use
+## 改版動機
 
-With a coding agent that supports the common `SKILL.md` format, copy the skill
-directory into your agent's skills folder, then ask the agent to use it
-("teach me X").
+原始 Socratic Tutor 是一個簡潔且具有高度通用性的 Agent Skill。使用者只需要提出想學習的主題，AI 就能拆解知識與技能、診斷學習程度，並透過持續提問與練習，引導使用者逐步掌握該領域。
 
-With a plain chatbot, paste the body of the skill's `SKILL.md` into the chat
-(or into a custom/system prompt), followed by what you want it to do.
+然而，在探索其跨領域應用時，我們發現幾個值得改善的問題。
 
-## Contributing
+### 1. 技能地圖過度依賴 AI 自身的知識
 
-These skills are exported from our internal repository, where we use them day to
-day, and we hope it's interesting to share that experience more widely. Since
-we're trying to share what _we've_ found to be useful, we're not looking for new
-skills or for pull requests that change the text of existing ones. If you've
-adapted a skill and it works better for you, that's great, but please keep your
-own copy.
+原始 Skill 主要依靠 AI 自身的知識建立技能地圖。這種方法具有高度彈性，但也可能受到模型訓練資料、知識偏誤、常見論述及生成習慣影響。
 
-Issues are welcome if something doesn't work as described, though we may not be
-able to act on all of them.
+如果使用者對該領域完全陌生，他往往也最缺乏判斷技能地圖是否正確、完整或具有合理學習順序的能力。一張看似完整且專業的技能地圖，不一定代表該領域真正的知識結構。
 
-## Prior art
+### 2. 缺少既有知識體系作為骨架
 
-Teaching by asking questions is the
-[Socratic method](https://en.wikipedia.org/wiki/Socratic_method), which is
-rather older than LLMs, and there are other tutoring prompts and skills built on
-the same idea. Our skill was written internally and isn't knowingly derived from
-any other implementation.
+許多領域已經具有經過長期整理、教學與修訂的知識架構，例如：
+
+- 大學學科與課程體系
+- 經典著作與成熟教科書
+- 專業教育與能力認證標準
+- 代表性作者的系統化著作
+- 創始人的原始方法與教學體系
+- 不同教師與教育機構的課程大綱
+
+AI 不必每次都從零開始重新定義一個領域，而可以優先利用這些既有結構，再依照使用者的需求進行拆解、補充與調整。
+
+### 3. 知識分類不等於學習順序
+
+知道一個領域包含哪些知識，與知道應該按照什麼順序學習，是兩件不同的事情。
+
+原始 Skill 能夠產生知識分類，但對於先備知識、技能依賴關係、核心與進階內容的區分，仍有改善空間。透過比較成熟教材及多份課程大綱，可以更有依據地辨識知識之間的關係，以及適合不同學習者的學習順序。
+
+### 4. 學習者的程度、動機與目的
+
+即使學習相同的主題，不同使用者也可能具有完全不同的需求。
+
+有人只是出於好奇，有人希望解決生活中的問題，有人想培養專業能力，也有人希望檢查自己既有的知識與盲點。
+
+因此，在建立學習地圖之前，應先了解三項基本資訊：
+
+| 項目 | 核心問題 |
+|---|---|
+| 程度（Level） | 使用者目前知道什麼、具備哪些能力？ |
+| 動機（Motivation） | 使用者為什麼想學習這個主題？ |
+| 學習目的（Objective） | 使用者希望學習之後能理解或做到什麼？ |
+
+這些資訊將影響教學深度、知識範圍、案例選擇、學習順序與最終完成條件。使用者的自我評估僅作為初步參考，實際能力仍由原始 Skill 的診斷與評估機制確認。
+
+## 探索與改版過程
+
+### 第一階段：跨領域技能地圖生成
+
+首先使用原始 Socratic Tutor 的技能地圖生成方式，探索其在不同知識與技能領域中的適用性。
+
+初步涵蓋 26 個主題：
+
+| 領域 | 測試主題 |
+|---|---|
+| 資訊科技 | 網站建置、資訊安全 |
+| 金融與經濟 | 金融、經濟學、投資、加密貨幣 |
+| 商業與行銷 | 行銷廣告、品牌經營、談判技巧、陌生開發 |
+| 心理與人際 | 催眠、人格側寫、關係經營、好感度與親合度、人際聊天 |
+| 身心與詮釋體系 | 人類圖、易經、體態雕塑與管理 |
+| 生活與實務技能 | 按摩、寵物美容、烹飪、急救、服裝穿搭 |
+| 創作與資訊素養 | 寫作創作、攝影、媒體識讀 |
+
+初步結果顯示，原始 Skill 能夠在差異相當大的領域中生成具有一定結構的技能地圖。
+
+但不同領域經常被拆解成相近數量的主要技能與子技能。這種整齊的分類可能反映 AI 的生成習慣，而非各領域自然形成的知識結構。
+
+### 第二階段：引入既有知識骨架
+
+挑選十個具有成熟教材、專業標準或經典著作的領域，進行技能地圖的前後比較。
+
+**A 版：** 依靠 AI 自身知識直接生成技能地圖。
+
+**B 版：** 參考既有教材、課綱、專業標準或原始經典，再重新建立技能地圖。
+
+| 主題 | 代表性參考來源 | 引入知識骨架後的主要變化 |
+|---|---|---|
+| 經濟學 | [OpenStax Principles of Economics](https://openstax.org/books/principles-economics-3e/pages/preface) | 更清楚區分理論基礎、經濟模型與進階學科 |
+| 投資 | [CFA Institute](https://www.cfainstitute.org/programs/cfa-program/candidate-resources/cbok) | 補充專業倫理、量化方法、固定收益及衍生性商品 |
+| 資訊安全 | [ACM／IEEE Cybersecurity Curricula](https://cybered.acm.org/) | 增加硬體、人因、組織治理與社會層面 |
+| 網站建置 | [MDN Curriculum](https://developer.mozilla.org/en-US/curriculum/) | 強化 Web 標準、原生技術與無障礙設計 |
+| 行銷廣告 | [OpenStax Principles of Marketing](https://openstax.org/books/principles-marketing/pages/preface) | 恢復產品、價格、通路與推廣的完整架構 |
+| 談判技巧 | [Harvard Business School Negotiation Mastery](https://online.hbs.edu/courses/negotiation) | 更明確區分價值分配、價值創造與多方談判 |
+| 急救知識 | [American Red Cross](https://www.redcross.org/take-a-class/resources/learn-first-aid)、[AHA](https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines/) | 依緊急程度調整學習優先順序 |
+| 烹飪與料理 | [Culinary Institute of America](https://www.ciachef.edu/cia-culinary-arts-associate-degree-program/) | 增加食品安全、標準化流程及職業技能分支 |
+| 人格側寫 | [OpenStax Psychology 2e](https://openstax.org/books/psychology-2e/pages/11-introduction) | 強化人格理論、心理衡鑑與研究方法 |
+| 易經 | [《周易》](https://ctext.org/book-of-changes)及歷代易學注解 | 區分原始經文、易傳、歷代注解與不同詮釋傳統 |
+
+引入既有知識骨架後，技能地圖不一定變得更大，但部分地圖在知識涵蓋、分類方式及學習順序上出現了具有實質意義的改善。
+
+### 第三階段：探索缺乏統一學科架構的領域
+
+並非所有知識都具有成熟的大學學科或統一課綱。因此，進一步選擇六個具有不同傳承、方法與知識來源的領域進行比較：
+
+| 主題 | 參考骨架 |
+|---|---|
+| 人類圖 | 原始教導與分階段教育體系 |
+| 塔羅 | 歷史資料、原典與不同牌系 |
+| 自由書寫 | Peter Elbow 的著作與寫作方法 |
+| 芳香療法 | 專業教育標準、精油化學與安全教材 |
+| 夢境解析 | 不同心理學派及當代夢境研究 |
+| 直覺飲食 | 原始作者提出的十大原則及相關研究 |
+
+初步結果顯示，即使沒有統一的大學學科，系統化著作、原始方法與代表性教學體系仍然能提供有價值的知識骨架。
+
+例如，自由書寫可以區分原始寫作練習與後續發展的心理探索用途；塔羅可以避免將不同牌系的解讀規則混為一談；人類圖則可以更清楚地區分基礎與進階學習內容。
+
+忠於某個原始知識體系，不代表該體系的所有主張都具有科學有效性。
+
+### 第四階段：整合多份課綱與個人化學習需求
+
+在缺乏統一知識架構的領域中，也可以透過比較多份線上課程、專業培訓與系統化教材，建立候選知識骨架。
+
+透過課綱整合，可以分析：
+
+- 不同課程共同涵蓋的基礎知識。
+- 知識與技能的先備關係。
+- 常見的教學與學習順序。
+- 核心技能與進階專項。
+- 不同教師或流派的特色方法。
+- 可能被忽略的重要知識。
+
+但課程出現頻率、教師知名度或商業銷售成果，不應直接等同於知識的重要性與正確性。
+
+同時，將使用者的程度、動機與學習目的納入前置訪談，讓技能地圖能在保留領域基本架構的前提下，形成適合個人的學習路徑。
+
+此階段的指令已納入改良版，但尚未完成大規模課綱整合及學習成效驗證。
+
+## 新增的設計原則
+
+### 1. 了解學習者（Learner Context）
+
+在建立技能地圖之前，透過簡短對話了解使用者的程度、動機與學習目的。
+
+若使用者完全不熟悉該領域，先提供簡要的領域介紹，協助使用者理解可能的學習方向，而不是要求他事先提出完整的學習目標。學習目的可以隨著認知與能力的提升而改變。
+
+### 2. 知識來源優先順序（Knowledge Source Priority）
+
+建立技能地圖時，優先尋找具有系統性結構的知識來源。
+
+1. 成熟學科、經典著作、教科書及專業能力標準。
+2. 系統化專業書籍、原始方法與代表性著作。
+3. 線上課程、專業培訓及公開課程大綱。
+4. 網路文章、研究資料、技術文件與公開教材，必要時進行交叉查證。
+5. 缺乏既有知識架構時，由 AI 自行歸納，並明確標示假設與不確定性。
+
+此順序是建立知識骨架的參考順序，而非固定的來源可信度排名。
+
+### 3. 課綱整合（Curriculum Synthesis）
+
+當單一來源不足以建立合理的知識架構時，比較多份教材與課綱，辨識共通核心、先備知識、學習順序、流派差異及重要缺口。
+
+不強制將所有來源整合成單一共識，也不要求每個領域具有相同數量或深度的技能節點。
+
+### 4. 知識地圖與學習地圖（Knowledge Map & Learning Map）
+
+將原本的技能地圖概念區分為兩個用途。
+
+**知識地圖（Knowledge Map）**：呈現某個領域的知識範圍、核心結構、專業分支及相關來源，協助使用者理解領域全貌。
+
+**學習地圖（Learning Map）**：根據使用者的實際能力、動機、目的與先備知識，安排個人化的學習順序、練習內容與完成條件。
+
+知識地圖相對穩定，學習地圖則可以隨著使用者的學習進度動態調整。
+
+## 改良後的教學流程
+
+1. 確認學習主題。
+2. 了解使用者的程度、動機與學習目的。
+3. 尋找適合的既有知識骨架。
+4. 必要時比較多份教材與課程大綱。
+5. 建立領域知識地圖。
+6. 進行原始 Skill 的能力診斷。
+7. 建立個人化學習地圖。
+8. 透過蘇格拉底式提問、實作與回饋進行教學。
+9. 持續追蹤熟練度與進行間隔複習。
+10. 進行最終能力評估。
+
+## 與原始版本的差異
+
+| 功能 | 原始版本 | 改良版本 |
+|---|---|---|
+| 教學方式 | 蘇格拉底式提問 | 保留 |
+| 能力診斷 | 3–5 個診斷問題 | 保留，未測技能標示未評估 |
+| 熟練度 | L0–L5 | 保留 |
+| 間隔複習 | 支援 | 保留 |
+| 學習狀態保存與恢復 | 支援 | 保留並加入學習背景與來源 |
+| 最終能力評估 | 支援 | 保留，針對約定學習範圍 |
+| 學習者背景 | 基礎確認 | 程度、動機與目的 |
+| 知識骨架 | AI 自行拆解 | 優先參考系統化來源 |
+| 課綱比較 | 未明確要求 | 視需要整合多份課綱 |
+| 學習順序 | 依技能與診斷結果安排 | 納入先備關係與課綱分析 |
+| 技能地圖 | 單一技能地圖 | 區分知識地圖與個人化學習地圖 |
+| 知識來源 | 未明確要求 | 提供可取得的參考來源 |
+
+## 使用方式
+
+在支援 `SKILL.md` 格式的 AI Agent 中，將 [socratic-tutor](socratic-tutor/) 資料夾放入對應的 Skills 目錄，再要求 Agent 使用此技能。
+
+例如：
+
+- 使用 Socratic Tutor 教我攝影。
+- 我完全不懂經濟學，請協助我建立基礎知識。
+- 我已經有網站開發經驗，請診斷我的知識缺口。
+- 我想學習如何有效學習外語，請建立有依據的知識地圖。
+- 我想改善陌生開發能力，請依照我的程度與目標安排情境練習。
+
+若使用一般聊天型 AI，也可以將 [SKILL.md](socratic-tutor/SKILL.md) 的指令內容貼入對話或自訂指令中。
+
+具有網路搜尋及外部資料讀取能力的 AI，可以進一步查閱教材、課綱與原始資料。若不具備這些能力，應清楚揭露知識來源的限制，不得聲稱已完成外部查證。
+
+## 設計理念
+
+本專案不追求以複雜的系統取代原始 Skill，而是在保留其簡潔與通用性的前提下，補足知識建圖與個人化學習設計。
+
+- 不必重新發明已經存在的知識架構。
+- 不將 AI 自行生成的分類視為完整知識體系。
+- 不將來源的權威性等同於所有主張的正確性。
+- 不混淆不同流派、原始方法與衍生應用。
+- 不要求所有學習者依照相同路徑學習。
+- 不將文字測驗的表現直接等同於實際專業能力。
+- 允許學習目標、知識地圖與學習路徑持續修正。
+
+## 目前狀態與限制
+
+本次改良源自跨領域技能地圖生成、前後比較及多輪設計討論。
+
+目前已探索 31 個不同主題，其中 16 個主題進行了引入知識骨架前後的初步比較。
+
+這些比較主要是 AI 生成結果的定性觀察，並非由領域專家執行的正式評估，也尚未透過大規模真人學習實驗、跨模型測試或長期學習成果驗證。
+
+部分參考來源僅查閱公開課綱、教材章節或方法介紹，未完整閱讀所有原始著作。比較亦非盲測或受控實驗。急救、健康及其他涉及實際操作與專業安全的領域，仍須依據正式教育、適用指引與實體訓練進行能力驗證。
+
+## Credits & License
+
+原始 Socratic Tutor 由 Jane Street 開發及公開分享。
+
+- Upstream: https://github.com/janestreet/agent_skills
+- Original skill: https://github.com/janestreet/agent_skills/tree/master/socratic-tutor
+- Fork: https://github.com/pikaOne1138/janestreet_agent_skills
+
+本專案為獨立改良版本，並非 Jane Street 官方發布或認證的版本。
+
+延續原始專案的 MIT License，保留原始著作權與授權聲明。
+
+詳見 [LICENSE.md](LICENSE.md)。
